@@ -1113,6 +1113,7 @@ body::before {
 .era-desc-note { display: none; font-size: 10px; color: var(--muted); margin-top: 5px; letter-spacing: .2px; }
 body.era-deadball .era-desc-note-xbh { display: block; }
 body.era-negro    .era-desc-note-scale { display: block; }
+body.era-y2026    .era-desc-note-single { display: block; }
 .era-actions {
   display: flex; align-items: center; gap: 12px;
   padding: 0 20px 18px;
@@ -1407,6 +1408,7 @@ body.era-deadball::after {
 .esc-card-nostalgia { border-top-color: #208050; }
 .esc-card-steroid { border-top-color: #8030c0; }
 .esc-card-modern { border-top-color: #2860c0; }
+.esc-card-y2026 { border-top-color: #d05a28; }
 .era-snap-card.esc-active { border-top-color: var(--gold); }
 .esc-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:20; background:none; border:none; outline:none; cursor:pointer; color:rgba(255,255,255,.42); font-size:20px; line-height:1; padding:14px 10px; -webkit-tap-highlight-color:transparent; transition:color .18s; user-select:none; -webkit-user-select:none; }
 .esc-arrow:hover { color: rgba(255,255,255,.78); }
@@ -1466,6 +1468,7 @@ body.era-deadball::after {
 .era-parallel-zone.era-zone-active { filter: brightness(1.35); opacity: 1; }
 .era-parallel-zone .era-zone-emoji { font-size: 12px; }
 .era-parallel-zone .era-zone-name { margin-top: 0; font-size: 8.5px; }
+.era-parallel-chip { padding: 0 10px; }
 .era-parallel-rule {
   position: absolute; top: 50%; height: 1px; background: var(--border-lt);
   opacity: .5;
@@ -1698,7 +1701,12 @@ body.era-deadball::after {
       <button class="era-tab active" data-era="modern" onclick="selectEraFromTab('modern')">
         <span class="era-tab-icon">📊</span>
         <span class="era-tab-name">Modern</span>
-        <span class="era-tab-years">2005 – 2025</span>
+        <span class="era-tab-years">2005 – 2026</span>
+      </button>
+      <button class="era-tab era-tab-special" data-era="y2026" onclick="selectEraFromTab('y2026')">
+        <span class="era-tab-icon">🆕</span>
+        <span class="era-tab-name">2026</span>
+        <span class="era-tab-years">2026 Season</span>
       </button>
     </div>
     <div id="era-snap-wrap"></div>
@@ -1706,6 +1714,7 @@ body.era-deadball::after {
     <div class="era-desc-area">
       <div class="era-desc-text" id="era-desc-text">Launch angles are optimized, the shift is banned, and every front office has a MIT grad running the numbers. From Pujols to Ohtani, the deepest and most statistically analyzed player pool in history. Build wisely.</div>
       <div class="era-desc-note era-desc-note-xbh">* XBH (2B+3B+HR) replaces HR in scoring for this era</div>
+      <div class="era-desc-note era-desc-note-single">* Every spin is a 2026 team — Skip Year becomes a second Team skip, and no team comes up twice</div>
       <div class="era-desc-note era-desc-note-scale">* Seasons ran roughly 40–100 league games. Player cards show real totals; team totals are scaled to 162 games</div>
     </div>
     <div class="era-lock-note" id="era-lock-note"></div>
@@ -1993,6 +2002,7 @@ var TEAM_HIST_NAMES = {
   158: [{ from: 1969, to: 1969, name: 'Seattle Pilots',       abbr: 'SEA' }],
   108: [{ from: 1966, to: 1996, name: 'California Angels',    abbr: 'CAL' },
         { from: 1997, to: 2004, name: 'Anaheim Angels',       abbr: 'ANA' }],
+  133: [{ from: 2025, to: 9999, name: 'Athletics',            abbr: 'ATH' }],
   146: [{ from: 1993, to: 2011, name: 'Florida Marlins',      abbr: 'FLA' }],
   139: [{ from: 1998, to: 2007, name: 'Tampa Bay Devil Rays', abbr: 'TB'  }],
 };
@@ -2019,16 +2029,33 @@ function historicalTeamInfo(teamId, year) {
 
 var API   = 'https://statsapi.mlb.com/api/v1';
 var POS   = ['C','1B','2B','3B','SS','LF','CF','RF','DH'];
-var YEARS = [2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2021,2022,2023,2024,2025];
+var YEARS = [2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2021,2022,2023,2024,2025,2026];
 
 // ─── Era Configuration ───────────────────────────────────────────────────────
 var ERA_CONFIG = {
   modern: {
     name: 'Modern Era',
-    yearPool: [2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2021,2022,2023,2024,2025],
+    yearPool: [2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2021,2022,2023,2024,2025,2026],
     seasonScale: {}, // no shortened seasons in pool (2020 excluded)
     showSS: true, showASG: true, showROY: true, showMVP: true,
     fbColl: 'scores', fbCollHard: 'hardScores',
+    statRanges: {
+      g:[40,110,162], avg:[0.220,0.270,0.330], woba:[0.295,0.330,0.368],
+      obp:[0.295,0.340,0.390], slg:[0.375,0.435,0.540], ops:[0.670,0.775,0.930],
+      r:[25,60,108],  hr:[0,15,44],            rbi:[20,60,115],
+      tb:[80,200,355],sb:[0,10,34]
+    }
+  },
+  // Special mode: a single season. Every spin is a 2026 team, so there is no
+  // year to skip — the Skip Year token becomes a second Team skip (see
+  // startGame) and no team repeats within a game (see doSpin).
+  y2026: {
+    name: '2026 Season',
+    yearPool: [2026],
+    singleYear: true,
+    seasonScale: {},
+    showSS: true, showASG: true, showROY: true, showMVP: true,
+    fbColl: 'scores_2026', fbCollHard: 'hardScores_2026',
     statRanges: {
       g:[40,110,162], avg:[0.220,0.270,0.330], woba:[0.295,0.330,0.368],
       obp:[0.295,0.340,0.390], slg:[0.375,0.435,0.540], ops:[0.670,0.775,0.930],
@@ -2158,6 +2185,15 @@ var ERA_SCORING = {
     FLOOR: { wobaPlus:1.00,  hr:30,  tb:955,  rbi:450, runs:430, sb:0   },
     exp:   2.2
   },
+  y2026: {
+    // Same offensive environment as Modern (2026 league line .244/.318/.400 vs
+    // 2025's .244/.316/.400), so it borrows Modern's benchmarks until it has
+    // its own sim-harness run.
+    W:     { wobaPlus:.50, hr:.12, tb:.10, rbi:.10, runs:.10, sb:.08 },
+    CEIL:  { wobaPlus:1.183, hr:265, tb:2512, rbi:811, runs:821, sb:154 },
+    FLOOR: { wobaPlus:1.00,  hr:30,  tb:955,  rbi:450, runs:430, sb:0   },
+    exp:   2.2
+  },
   steroid: {
     // Genuinely inflated offence, so it keeps a premium — a lower ceiling
     // percentile (p88) rather than a different formula.
@@ -2226,6 +2262,7 @@ var SEASON_AVG = {
   2019:{avg:.252,obp:.323,slg:.435}, 2021:{avg:.244,obp:.317,slg:.411},
   2022:{avg:.243,obp:.310,slg:.394}, 2023:{avg:.248,obp:.320,slg:.414},
   2024:{avg:.243,obp:.317,slg:.399}, 2025:{avg:.244,obp:.316,slg:.400},
+  2026:{avg:.244,obp:.318,slg:.400},
   // Steroid era
   1995:{avg:.267,obp:.337,slg:.408}, 1996:{avg:.270,obp:.340,slg:.432},
   1997:{avg:.267,obp:.335,slg:.424}, 1998:{avg:.266,obp:.334,slg:.420},
@@ -4855,7 +4892,7 @@ function _scrollTop() {
 }
 
 function teamLogoUrl(abbr) {
-  var REMAP = { 'CAL':'LAA', 'ANA':'LAA', 'FLA':'MIA' };
+  var REMAP = { 'CAL':'LAA', 'ANA':'LAA', 'FLA':'MIA', 'ATH':'OAK' };
   abbr = REMAP[abbr.toUpperCase()] || abbr;
   var id = abbr.toLowerCase() === 'cws' ? 'chw' : abbr.toLowerCase();
   return 'https://a.espncdn.com/i/teamlogos/mlb/500/' + id + '.png';
@@ -5214,10 +5251,11 @@ function applyEraTheme(era) {
     postwar:  { bg:'#061414', surface:'#0c1e1e', surface2:'#102828', border:'#1a3838', borderLt:'#224e4e', muted:'#4a7272' },
     golden:   { bg:'#160c02', surface:'#221206', surface2:'#2e1a0a', border:'#4e3010', borderLt:'#664018', muted:'#8a6428' },
     negro:    { bg:'#19110a', surface:'#2a1c10', surface2:'#3a2817', border:'#5d4227', borderLt:'#7d5a33', muted:'#b89065' },
-    deadball: { bg:'#150808', surface:'#1e1010', surface2:'#271616', border:'#3c2020', borderLt:'#502c2c', muted:'#8a5048' }
+    deadball: { bg:'#150808', surface:'#1e1010', surface2:'#271616', border:'#3c2020', borderLt:'#502c2c', muted:'#8a5048' },
+    y2026:    { bg:'#0c1418', surface:'#122028', surface2:'#182a34', border:'#24404c', borderLt:'#335866', muted:'#6a8c98' }
   };
   var t = themes[era] || themes.modern;
-  document.body.classList.remove('era-modern','era-steroid','era-nostalgia','era-postwar','era-golden','era-deadball','era-negro');
+  document.body.classList.remove('era-modern','era-steroid','era-nostalgia','era-postwar','era-golden','era-deadball','era-negro','era-y2026');
   if (era !== 'modern') document.body.classList.add('era-' + era);
   root.style.setProperty('--bg',        t.bg);
   root.style.setProperty('--surface',   t.surface);
@@ -5225,7 +5263,7 @@ function applyEraTheme(era) {
   root.style.setProperty('--border',    t.border);
   root.style.setProperty('--border-lt', t.borderLt);
   root.style.setProperty('--muted',     t.muted);
-  var _accents = {deadball:'#8B2030',golden:'#b08820',negro:'#C8863C',postwar:'#1080a0',nostalgia:'#208050',steroid:'#8030c0',modern:'#2860c0'};
+  var _accents = {deadball:'#8B2030',golden:'#b08820',negro:'#C8863C',postwar:'#1080a0',nostalgia:'#208050',steroid:'#8030c0',modern:'#2860c0',y2026:'#d05a28'};
   root.style.setProperty('--era-accent', _accents[era] || '#2860c0');
 }
 
@@ -5248,14 +5286,17 @@ var _ERA_ZONES = [
   { era:'nostalgia', emoji:'📺', name:'Hardball',   color:'#1A5C38', start:1969, end:1994 },
   { era:null,                                        color:'#06080a', start:1994, end:1995 },
   { era:'steroid',   emoji:'💉', name:'Juiced',     color:'#4C1D95', start:1995, end:2005 },
-  { era:'modern',    emoji:'📊', name:'Modern',     color:'#1E3A5F', start:2005, end:2025 },
+  { era:'modern',    emoji:'📊', name:'Modern',     color:'#1E3A5F', start:2005, end:2026 },
 ];
 // Not a member of _ERA_ZONES: those tile the timeline end to end, and this one
 // overlaps them by design. It gets its own track under the main one.
 var _NEGRO_ZONE = { era:'negro', emoji:'⭐', name:'Negro Leagues',
                     color:'#8A6434', start:1920, end:1948 };
+// The single-season special mode. It also lives on the parallel track, as a
+// chip pinned to the right end of the timeline where 2026 sits.
+var _Y2026_ZONE = { era:'y2026', emoji:'🆕', name:'2026 Season', color:'#9a4420' };
 
-var _TL_START = 1901, _TL_SPAN = 124; // 2025 - 1901
+var _TL_START = 1901, _TL_SPAN = 125; // 2026 - 1901
 
 function _tlPct(yr)  { return (yr - _TL_START) / _TL_SPAN * 100; }
 function _zoneW(z)   { return (z.end - z.start) / _TL_SPAN * 100; }
@@ -5283,7 +5324,7 @@ function _updateSliderHandle(era) {
     var z = _ERA_ZONES[i];
     if (z.era === era) { handle.style.left = _zoneMid(z).toFixed(3) + '%'; break; }
   }
-  document.querySelectorAll('.era-zone[data-era]').forEach(function(z) {
+  document.querySelectorAll('.era-zone[data-era], .era-parallel-zone[data-era]').forEach(function(z) {
     z.classList.toggle('era-zone-active', z.dataset.era === era);
   });
 }
@@ -5311,7 +5352,7 @@ function buildEraSlider() {
   }
   tHtml += '</div>';
 
-  var tickYears = [1901, 1920, 1946, 1969, 1995, 2005, 2025];
+  var tickYears = [1901, 1920, 1946, 1969, 1995, 2005, 2026];
   var ticHtml = '<div class="era-slider-ticks">';
   for (var t = 0; t < tickYears.length; t++) {
     ticHtml += '<div class="era-tick" style="left:'+_tlPct(tickYears[t]).toFixed(3)+'%">'
@@ -5335,6 +5376,12 @@ function buildEraSlider() {
     +   ' onclick="selectEraFromTab(\'' + pz.era + '\')">'
     + '<span class="era-zone-emoji">' + pz.emoji + '</span>'
     + '<span class="era-zone-name">' + pz.name + '</span>'
+    + '</div>'
+    + '<div class="era-parallel-zone era-parallel-chip' + (_Y2026_ZONE.era === _selectedEra ? ' era-zone-active' : '') + '"'
+    +   ' data-era="' + _Y2026_ZONE.era + '" style="right:0;background:' + _Y2026_ZONE.color + '"'
+    +   ' onclick="selectEraFromTab(\'' + _Y2026_ZONE.era + '\')">'
+    + '<span class="era-zone-emoji">' + _Y2026_ZONE.emoji + '</span>'
+    + '<span class="era-zone-name">' + _Y2026_ZONE.name + '</span>'
     + '</div></div>';
 
   var initZ = _ERA_ZONES.filter(function(z){ return z.era === _selectedEra; })[0] || _ERA_ZONES[7];
@@ -5421,7 +5468,8 @@ var _SNAP_DATA = [
   { era:'postwar',   emoji:'⚾', name:'Post-War',   years:'1946 – 1968', cls:'esc-card-postwar' },
   { era:'nostalgia', emoji:'📺', name:'Hardball',   years:'1969 – 1993', cls:'esc-card-nostalgia' },
   { era:'steroid',   emoji:'💉', name:'Juiced',     years:'1995 – 2004', cls:'esc-card-steroid' },
-  { era:'modern',    emoji:'📊', name:'Modern',     years:'2005 – 2025', cls:'esc-card-modern' },
+  { era:'modern',    emoji:'📊', name:'Modern',     years:'2005 – 2026', cls:'esc-card-modern' },
+  { era:'y2026',     emoji:'🆕', name:'2026 Season', years:'Special · 2026 only', cls:'esc-card-y2026' },
 ];
 
 var _snapBuilt = false, _snapScrolling = false, _escNavLock = false, _escNavLockTimer, _escThemeTimer;
@@ -5541,6 +5589,7 @@ function _syncEraSnap(era, animate) {
 
 var _selectedEra = 'modern';
 var _ERA_DESCS = {
+  y2026:    'One season, thirty rosters. The 2026 campaign is in the books, and every spin lands on a 2026 team — no digging through two decades of history, just the season everyone just watched. Build the best nine the year had to offer.',
   modern:   'Launch angles are optimized, the shift is banned, and every front office has a MIT grad running the numbers. From Pujols to Ohtani, the deepest and most statistically analyzed player pool in history. Build wisely.',
   steroid:  'McGwire hit 70. Sosa hit 66. Bonds hit 73. Nobody in the commissioner\'s office was asking too many questions. The most historically offensive stretch in baseball history — and we mean that both ways.',
   nostalgia:'From the Big Red Machine to the Iron Man. Rickey Henderson stole bases before you could blink, Tony Gwynn made .300 look like a down year, and the stolen base was a legitimate weapon of war. Your dad\'s game at its absolute finest.',
@@ -5787,7 +5836,8 @@ function doSpin(lockYear, lockTeamId) {
   }
   if (lockTeamId == null) {
     S.recentTeams.push(finalTeam.id);
-    if (S.recentTeams.length > 3) S.recentTeams.shift();
+    // A one-year mode has nothing else to vary, so no team repeats in a game.
+    if (S.recentTeams.length > (ERA_CONFIG[S.era] && ERA_CONFIG[S.era].singleYear ? 12 : 3)) S.recentTeams.shift();
   }
 
   var svYear  = document.getElementById('sv-year');
@@ -6022,6 +6072,8 @@ function refreshSkipBtns() {
   document.getElementById('btn-skip-year').disabled = b || S.skips.year<=0;
   document.getElementById('ct-skip-team').textContent = '('+S.skips.team+')';
   document.getElementById('ct-skip-year').textContent = '('+S.skips.year+')';
+  var _single = !!(ERA_CONFIG[S.era] && ERA_CONFIG[S.era].singleYear);
+  document.getElementById('btn-skip-year').style.display = _single ? 'none' : '';
 }
 
 function renderRoster() {
@@ -7199,7 +7251,8 @@ function buildScoreInsight(norm) {
 
 function startGame(hard, lockTeamId, lockYear, vs) {
   S.round=0; S.lineup=[null,null,null,null,null,null,null,null,null];
-  S.skips={team:1,year:1}; S.spin=null; S.allPlayers=[]; S.loadError=null;
+  var _single = !!(ERA_CONFIG[S.era] && ERA_CONFIG[S.era].singleYear);
+  S.skips = _single ? {team:2,year:0} : {team:1,year:1}; S.spin=null; S.allPlayers=[]; S.loadError=null;
   S.spinning=false; S.loading=false; S.sort={col:'games',dir:'desc'};
   S.moveToken=2; S.movingSlotIdx=-1; S.recentYears=[]; S.recentTeams=[]; S.availableOnly=false;
   S._boOrder=null; _lvReset();
@@ -7312,7 +7365,7 @@ function showSharedLineup(data) {
   var _lahmanErasShared = {deadball:1,golden:1,postwar:1,nostalgia:1,negro:1};
   function _posLbl(pos) { return (_lahmanErasShared[data.e] && (pos==='LF'||pos==='CF'||pos==='RF')) ? 'OF' : pos; }
   var ERA_NAMES = { modern:'Modern Era', steroid:'Juiced Era', nostalgia:'Hardball Era', negro:'Negro Leagues',
-                    postwar:'Post-War Era', golden:'Golden Age', deadball:'Dead Ball Era', negro:'Negro Leagues' };
+                    postwar:'Post-War Era', golden:'Golden Age', deadball:'Dead Ball Era', y2026:'2026 Season' };
   var losses = 162 - (data.w || 0);
   var html = '<div class="shared-card">';
   html += '<div class="shared-header"><div>';
@@ -7357,8 +7410,8 @@ buildEraSnap();
 // move auto-submits on completion (prevents replay-until-you-win).
 var _vsChallenge = null, _vsChallengeId = null, _vsDuel = null;
 var _h2hOwnWaiting = null, _h2hNotice = null, _h2hSubmitState = null;
-var _ERA_ACCENTS = {deadball:'#8B2030',golden:'#b08820',negro:'#C8863C',postwar:'#1080a0',nostalgia:'#208050',steroid:'#8030c0',modern:'#2860c0'};
-var _ERA_LBL = {negro:'Negro Leagues',modern:'Modern',steroid:'Juiced',nostalgia:'Hardball',postwar:'Post-War',golden:'Golden Age',deadball:'Dead Ball'};
+var _ERA_ACCENTS = {deadball:'#8B2030',golden:'#b08820',negro:'#C8863C',postwar:'#1080a0',nostalgia:'#208050',steroid:'#8030c0',modern:'#2860c0',y2026:'#d05a28'};
+var _ERA_LBL = {y2026:'2026 Season',negro:'Negro Leagues',modern:'Modern',steroid:'Juiced',nostalgia:'Hardball',postwar:'Post-War',golden:'Golden Age',deadball:'Dead Ball'};
 
 // ── Local game list ──
 function _h2hGames() { try { return JSON.parse(localStorage.getItem('mr-h2h-games')||'[]'); } catch(e) { return []; } }

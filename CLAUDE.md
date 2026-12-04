@@ -20,17 +20,24 @@
 
 ---
 
-## Eras — all seven are live
+## Eras — all seven are live, plus one special mode
 
 | Era key | Name | Years | Data source |
 |---|---|---|---|
-| `modern` | Modern Era | 2005–2025 | MLB Stats API |
+| `modern` | Modern Era | 2005–2026 | MLB Stats API |
 | `steroid` | Juiced Era | 1995–2004 | MLB Stats API |
 | `nostalgia` | Hardball Era | 1969–1993 | MLB Stats API |
 | `postwar` | Post-War Era | 1946–1968 | `lahman_data.js` |
 | `golden` | Golden Age | 1920–1942 | `lahman_data.js` |
 | `deadball` | Dead Ball Era | 1901–1919 | `lahman_data.js` |
 | `negro` | Negro Leagues | 1920–1948 | `negro_data.js` |
+| `y2026` | 2026 Season (special) | 2026 only | MLB Stats API |
+
+`y2026` is a single-season mode (`ERA_CONFIG.y2026.singleYear`): Skip Year is
+hidden and becomes a second Team skip, and no team repeats within a game. It
+borrows Modern's ERA_SCORING benchmarks and has its own leaderboard
+collections `scores_2026` / `hardScores_2026` (listed in `firestore.rules`),
+plus `h2h-y2026.html` / `og-h2h-y2026.png` for challenge links.
 
 `ERA_CONFIG[era].lahman` routes an era to static data; `.negro` additionally
 points `_lahmanSource()` at `NEGRO_DATA` and `_wobaWeights()`/`_seasonAvg()` at
